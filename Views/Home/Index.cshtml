@@ -1,0 +1,56 @@
+﻿@model VetKlinik.ViewModels.AnaSayfaVM
+
+<div class="p-4 mb-4 bg-light rounded-3 border">
+    <h1 class="display-6">@(Model.Klinik?.Ad ?? "Veteriner Kliniği")</h1>
+    @if (Model.Klinik is not null)
+    {
+        <p class="mb-1">@Model.Klinik.Adres · @Model.Klinik.Telefon</p>
+        <p class="mb-0">
+            Çalışma saatleri:
+            <strong>@Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</strong>
+        </p>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h4">Hizmetlerimiz</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th>Hizmet</th><th>Süre</th><th class="text-end">Ücret</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <tr>
+                        <td>
+                            @h.Ad
+                            @if (h.Aciklama is not null)
+                            {
+                                <div class="small text-muted">@h.Aciklama</div>
+                            }
+                        </td>
+                        <td>@h.SureDakika dk</td>
+                        <td class="text-end">@h.Ucret.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h4">Hekimlerimiz</h2>
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <div class="fw-semibold">Vet. Hek. @v.AdSoyad</div>
+                    @foreach (var u in v.UzmanlikAlanlari)
+                    {
+                        <span class="badge text-bg-info me-1">@u.Ad</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
