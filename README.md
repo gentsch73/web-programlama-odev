@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Öğrenci No** | _(doldurulacak)_ |
-| **Ad Soyad** | _(doldurulacak)_ |
+| **Öğrenci No** | B241210384 |
+| **Ad Soyad** | Berkay Genç |
 | **Ders Grubu** | _(doldurulacak)_ |
 | **GitHub** | https://github.com/gentsch73/web-programlama-odev |
 
@@ -41,7 +41,9 @@ dotnet run
 
 Veritabanı (`vetklinik.db`) ilk çalıştırmada migration'larla otomatik oluşur ve başlangıç verisi yüklenir.
 
-**Admin girişi:** `ogrencinumarasi@sakarya.edu.tr` / `sau`
+**Admin girişi:** `b241210384@sakarya.edu.tr` / `sau`
+
+Yeni kullanıcılar **Kayıt Ol** sayfasından kaydolur ve otomatik olarak `Uye` rolünü alır.
 
 ## Veritabanı (ER Diyagramı)
 
@@ -129,7 +131,7 @@ erDiagram
 ## Yol Haritası
 
 - [x] Proje temeli: modeller, DbContext, ilk migration, başlangıç verisi, Identity rolleri
-- [ ] Giriş / kayıt / çıkış (Identity)
+- [x] Giriş / kayıt / çıkış (Identity)
 - [ ] Hizmet CRUD + doğrulama
 - [ ] Veteriner CRUD + müsaitlik saatleri
 - [ ] Evcil hayvan + aşı kaydı CRUD (sadece kendi hayvanları)

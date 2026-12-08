@@ -32,7 +32,8 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(o =>
         o.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<VetKlinikContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<TurkceIdentityHatalari>(); // hata mesajları Türkçe
 
 // Giriş yapmamış ya da yetkisi olmayan kullanıcı nereye yönlensin.
 builder.Services.ConfigureApplicationCookie(o =>

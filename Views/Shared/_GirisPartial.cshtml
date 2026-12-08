@@ -1,0 +1,36 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Kullanici> GirisYonetici
+
+@* Menünün sağ tarafı: giriş yapan kullanıcı ya da giriş/kayıt linkleri. *@
+<ul class="navbar-nav">
+    @if (GirisYonetici.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            <span class="navbar-text me-2">
+                @User.Identity!.Name
+                @if (User.IsInRole(Roller.Admin))
+                {
+                    <span class="badge text-bg-warning">Admin</span>
+                }
+                else if (User.IsInRole(Roller.Veteriner))
+                {
+                    <span class="badge text-bg-info">Veteriner</span>
+                }
+            </span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                <button type="submit" class="btn btn-link nav-link">Çıkış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+        </li>
+    }
+</ul>
