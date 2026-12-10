@@ -11,7 +11,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Servis kayıtları (Build'den önce olmalı) ----------
 
-builder.Services.AddControllersWithViews();
+// Model binding'in hazır İngilizce mesajlarını Türkçeleştir ("The field X must be a number." gibi).
+builder.Services.AddControllersWithViews(o =>
+{
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanına sayı girin.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' {alan} için geçerli değil.");
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+});
 
 // Türkçe harfler HTML'de &#x15F; gibi kodlanmasın, düz yazılsın.
 builder.Services.AddSingleton(HtmlEncoder.Create(UnicodeRanges.All));

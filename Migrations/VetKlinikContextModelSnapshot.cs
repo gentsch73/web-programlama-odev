@@ -314,10 +314,12 @@ namespace VetKlinik.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Aciklama")
+                        .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SureDakika")

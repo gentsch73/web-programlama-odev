@@ -1,0 +1,29 @@
+@model Hizmet
+
+<h1 class="h3 mb-3">@Model.Ad</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Aciklama)</dt>
+    <dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ucret)</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") TL</dd>
+
+    <dt class="col-sm-3">Veren hekimler</dt>
+    <dd class="col-sm-9">
+        @if (Model.Veterinerler.Count == 0)
+        {
+            <span class="text-muted">Bu hizmeti veren hekim yok.</span>
+        }
+        @foreach (var v in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+        {
+            <span class="badge text-bg-secondary me-1">Vet. Hek. @v.AdSoyad</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>

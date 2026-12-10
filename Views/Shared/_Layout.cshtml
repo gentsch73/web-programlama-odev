@@ -23,6 +23,13 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
+                        @* Yönetim linkleri sadece admine görünür; asıl koruma controller'daki [Authorize]. *@
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_GirisPartial" />
                 </div>
