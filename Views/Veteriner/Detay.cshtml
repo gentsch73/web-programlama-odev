@@ -1,0 +1,48 @@
+@model Veteriner
+@using System.Globalization
+
+<h1 class="h3 mb-3">Vet. Hek. @Model.AdSoyad</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
+
+    <dt class="col-sm-3">Uzmanlık Alanları</dt>
+    <dd class="col-sm-9">
+        @if (Model.UzmanlikAlanlari.Count == 0) { <span class="text-muted">-</span> }
+        @foreach (var u in Model.UzmanlikAlanlari.OrderBy(u => u.Ad))
+        {
+            <span class="badge text-bg-info me-1">@u.Ad</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Verebildiği Hizmetler</dt>
+    <dd class="col-sm-9">
+        @if (Model.Hizmetler.Count == 0) { <span class="text-muted">-</span> }
+        @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+        {
+            <span class="badge text-bg-secondary me-1">@h.Ad (@h.SureDakika dk)</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Çalışma Saatleri</dt>
+    <dd class="col-sm-9">
+        @if (Model.Musaitlikler.Count == 0) { <span class="text-muted">Tanımlanmamış.</span> }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @* DayOfWeek'te pazar 0'dır; (gün + 6) % 7 ile pazartesi başa gelir. *@
+                @foreach (var m in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+                {
+                    <li>
+                        <span class="d-inline-block" style="width:7rem">@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(m.Gun)</span>
+                        @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")
+                    </li>
+                }
+            </ul>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>

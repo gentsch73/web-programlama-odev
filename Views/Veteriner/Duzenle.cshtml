@@ -1,0 +1,19 @@
+@model VetKlinik.ViewModels.VeterinerFormVM
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <h1 class="h3 mb-3">Veteriner Düzenle</h1>
+
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_VeterinerForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

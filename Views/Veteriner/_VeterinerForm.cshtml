@@ -1,0 +1,45 @@
+@model VetKlinik.ViewModels.VeterinerFormVM
+
+@* Ekle ve Düzenle sayfalarının ortak alanları. *@
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-sm-7 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+    </div>
+    <div class="col-sm-5 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" placeholder="0555 123 45 67" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+</div>
+
+@* Aynı name'li checkbox'lardan işaretli olanların value'ları List<int> olarak gelir. *@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.SeciliHizmetIdleri)</legend>
+    @foreach (var h in Model.TumHizmetler)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="hizmet-@h.Id"
+                   name="SeciliHizmetIdleri" value="@h.Id"
+                   checked="@Model.SeciliHizmetIdleri.Contains(h.Id)" />
+            <label class="form-check-label" for="hizmet-@h.Id">@h.Ad</label>
+        </div>
+    }
+    <div><span asp-validation-for="SeciliHizmetIdleri" class="text-danger"></span></div>
+</fieldset>
+
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.SeciliUzmanlikIdleri)</legend>
+    @foreach (var u in Model.TumUzmanliklar)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="uzmanlik-@u.Id"
+                   name="SeciliUzmanlikIdleri" value="@u.Id"
+                   checked="@Model.SeciliUzmanlikIdleri.Contains(u.Id)" />
+            <label class="form-check-label" for="uzmanlik-@u.Id">@u.Ad</label>
+        </div>
+    }
+</fieldset>

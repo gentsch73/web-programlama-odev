@@ -133,7 +133,8 @@ erDiagram
 - [x] Proje temeli: modeller, DbContext, ilk migration, başlangıç verisi, Identity rolleri
 - [x] Giriş / kayıt / çıkış (Identity)
 - [x] Hizmet CRUD + doğrulama (admin paneli, Türkçe sayı doğrulaması)
-- [ ] Veteriner CRUD + müsaitlik saatleri
+- [x] Veteriner CRUD (hizmet ve uzmanlık seçimi)
+- [ ] Veteriner müsaitlik saatleri
 - [ ] Evcil hayvan + aşı kaydı CRUD (sadece kendi hayvanları)
 - [ ] Randevu: çakışma kontrolü, onay/ret, muayene notu
 - [ ] REST API (DTO, LINQ filtreleme ve raporlar)
