@@ -1,5 +1,4 @@
 @model Veteriner
-@using System.Globalization
 
 <h1 class="h3 mb-3">Vet. Hek. @Model.AdSoyad</h1>
 
@@ -31,11 +30,10 @@
         else
         {
             <ul class="list-unstyled mb-0">
-                @* DayOfWeek'te pazar 0'dır; (gün + 6) % 7 ile pazartesi başa gelir. *@
-                @foreach (var m in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+                @foreach (var m in Model.Musaitlikler.OrderBy(m => Gunler.Sira(m.Gun)).ThenBy(m => m.BaslangicSaati))
                 {
                     <li>
-                        <span class="d-inline-block" style="width:7rem">@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(m.Gun)</span>
+                        <span class="d-inline-block" style="width:7rem">@Gunler.Ad(m.Gun)</span>
                         @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")
                     </li>
                 }
@@ -45,4 +43,5 @@
 </dl>
 
 <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-controller="Musaitlik" asp-action="Hekim" asp-route-id="@Model.Id" class="btn btn-outline-primary">Çalışma Saatleri</a>
 <a asp-action="Index" class="btn btn-link">Listeye dön</a>

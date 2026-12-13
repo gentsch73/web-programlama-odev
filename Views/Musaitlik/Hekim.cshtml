@@ -1,0 +1,72 @@
+@model VetKlinik.ViewModels.MusaitlikVM
+
+<h1 class="h3 mb-1">Vet. Hek. @Model.HekimAdi · Çalışma Saatleri</h1>
+@if (Model.Klinik is not null)
+{
+    <p class="text-muted">
+        Klinik çalışma saatleri: @Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")
+    </p>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Mevcut Aralıklar</h2>
+        @if (Model.Mevcutlar.Count == 0)
+        {
+            <p class="text-muted">Henüz çalışma saati tanımlanmamış.</p>
+        }
+        else
+        {
+            <table class="table table-sm table-striped align-middle">
+                <tbody>
+                    @foreach (var m in Model.Mevcutlar)
+                    {
+                        <tr>
+                            <td>@Gunler.Ad(m.Gun)</td>
+                            <td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                @* Her satırın kendi küçük silme formu var (POST). *@
+                                <form asp-action="Sil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <h2 class="h5">Yeni Aralık Ekle</h2>
+        <form asp-action="Ekle" method="post">
+            <input type="hidden" asp-for="VeterinerId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Gun" class="form-label"></label>
+                <select asp-for="Gun" asp-items="Gunler.Secenekler()" class="form-select"></select>
+                <span asp-validation-for="Gun" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="BaslangicSaati" class="form-label"></label>
+                    <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                    <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="BitisSaati" class="form-label"></label>
+                    <input asp-for="BitisSaati" type="time" class="form-control" />
+                    <span asp-validation-for="BitisSaati" class="text-danger"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Ekle</button>
+        </form>
+    </div>
+</div>
+
+<a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.VeterinerId" class="btn btn-link px-0 mt-3">← Hekim detayına dön</a>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

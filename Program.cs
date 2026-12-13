@@ -18,6 +18,7 @@ builder.Services.AddControllersWithViews(o =>
     m.SetValueMustBeANumberAccessor(alan => $"{alan} alanına sayı girin.");
     m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' {alan} için geçerli değil.");
     m.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    m.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil."); // örn. olmayan bir gün
 });
 
 // Türkçe harfler HTML'de &#x15F; gibi kodlanmasın, düz yazılsın.

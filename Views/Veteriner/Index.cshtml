@@ -36,6 +36,7 @@ else
                     <td class="text-end text-nowrap">
                         <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                         <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-controller="Musaitlik" asp-action="Hekim" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Saatler</a>
                         <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                     </td>
                 </tr>

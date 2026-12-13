@@ -134,7 +134,7 @@ erDiagram
 - [x] Giriş / kayıt / çıkış (Identity)
 - [x] Hizmet CRUD + doğrulama (admin paneli, Türkçe sayı doğrulaması)
 - [x] Veteriner CRUD (hizmet ve uzmanlık seçimi)
-- [ ] Veteriner müsaitlik saatleri
+- [x] Veteriner müsaitlik saatleri (klinik saati ve çakışma kontrolü)
 - [ ] Evcil hayvan + aşı kaydı CRUD (sadece kendi hayvanları)
 - [ ] Randevu: çakışma kontrolü, onay/ret, muayene notu
 - [ ] REST API (DTO, LINQ filtreleme ve raporlar)
