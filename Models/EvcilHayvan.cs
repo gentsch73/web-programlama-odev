@@ -32,4 +32,16 @@ public class EvcilHayvan
 
     public List<AsiKaydi> AsiKayitlari { get; set; } = [];
     public List<Randevu> Randevular { get; set; } = [];
+
+    // Setter'ı yok: tabloda sütun olmaz. "3 yaş" ya da "5 aylık" döner.
+    public string YasMetni
+    {
+        get
+        {
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+            var ay = (bugun.Year - DogumTarihi.Year) * 12 + bugun.Month - DogumTarihi.Month;
+            if (bugun.Day < DogumTarihi.Day) ay--;   // ay günü henüz gelmediyse
+            return ay >= 12 ? $"{ay / 12} yaş" : $"{Math.Max(ay, 0)} aylık";
+        }
+    }
 }

@@ -32,6 +32,15 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
                         }
                     </ul>
                     <partial name="_GirisPartial" />

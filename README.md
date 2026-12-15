@@ -135,7 +135,8 @@ erDiagram
 - [x] Hizmet CRUD + doğrulama (admin paneli, Türkçe sayı doğrulaması)
 - [x] Veteriner CRUD (hizmet ve uzmanlık seçimi)
 - [x] Veteriner müsaitlik saatleri (klinik saati ve çakışma kontrolü)
-- [ ] Evcil hayvan + aşı kaydı CRUD (sadece kendi hayvanları)
+- [x] Evcil hayvan CRUD (üye sadece kendi hayvanlarını görür)
+- [ ] Aşı kayıtları ve hayvan fotoğrafı
 - [ ] Randevu: çakışma kontrolü, onay/ret, muayene notu
 - [ ] REST API (DTO, LINQ filtreleme ve raporlar)
 - [ ] MCP sunucusu (en az 3 araç, yetkilendirmeli)

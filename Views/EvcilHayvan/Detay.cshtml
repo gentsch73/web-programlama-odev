@@ -1,0 +1,26 @@
+@model EvcilHayvan
+
+<h1 class="h3 mb-3">@Model.Ad</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Tür</dt>
+    <dd class="col-sm-9">@Model.Tur.GorunenAd()</dd>
+
+    <dt class="col-sm-3">Irk</dt>
+    <dd class="col-sm-9">@Model.Irk</dd>
+
+    <dt class="col-sm-3">Doğum Tarihi</dt>
+    <dd class="col-sm-9">@Model.DogumTarihi.ToString("d MMMM yyyy") <span class="text-muted">(@Model.YasMetni)</span></dd>
+
+    <dt class="col-sm-3">Kilo</dt>
+    <dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
+
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <dt class="col-sm-3">Sahibi</dt>
+        <dd class="col-sm-9">@Model.Sahip?.AdSoyad <span class="text-muted">(@Model.Sahip?.Email)</span></dd>
+    }
+</dl>
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>
