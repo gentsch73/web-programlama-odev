@@ -1,4 +1,5 @@
 @model VetKlinik.ViewModels.EvcilHayvanFormVM
+@using VetKlinik.Servisler
 @{
     // Tarih kutusunda bugünden sonrası seçilemesin (sunucu da ayrıca kontrol eder).
     var bugun = DateTime.Today.ToString("yyyy-MM-dd");
@@ -41,4 +42,24 @@
         <input asp-for="Kilo" class="form-control" inputmode="decimal" placeholder="4,5" />
         <span asp-validation-for="Kilo" class="text-danger"></span>
     </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Fotograf" class="form-label"></label>
+    @if (Model.MevcutFotograf is not null)
+    {
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <img src="@Model.MevcutFotograf" alt="Mevcut fotoğraf" class="rounded border" style="width:80px;height:80px;object-fit:cover" />
+            <div class="form-check">
+                <input asp-for="FotografiKaldir" class="form-check-input" />
+                <label asp-for="FotografiKaldir" class="form-check-label"></label>
+            </div>
+        </div>
+    }
+    @* data-val-dosya: dogrulama-tr.js boyutu ve uzantıyı tarayıcıda kontrol eder; sunucu da tekrar bakar. *@
+    <input asp-for="Fotograf" type="file" class="form-control" accept="@FotografServisi.IzinliUzantilar"
+           data-val="true" data-val-dosya="Fotoğraf en fazla 2 MB olmalı ve JPG, PNG ya da WEBP olmalı."
+           data-val-dosya-boyut="@FotografServisi.EnBuyukBoyut" data-val-dosya-uzantilar="@FotografServisi.IzinliUzantilar" />
+    <div class="form-text">İsteğe bağlı. JPG, PNG veya WEBP, en fazla 2 MB.</div>
+    <span asp-validation-for="Fotograf" class="text-danger"></span>
 </div>

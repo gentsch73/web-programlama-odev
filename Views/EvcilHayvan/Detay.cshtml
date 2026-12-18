@@ -1,26 +1,52 @@
 @model EvcilHayvan
+@{
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    // Yaklaşan doz sayısı (ayrıntı Aşı Kartı sayfasında).
+    var yaklasan = Model.AsiKayitlari.Count(a => a.SonrakiDozTarihi >= bugun);
+}
 
-<h1 class="h3 mb-3">@Model.Ad</h1>
+<div class="row g-4">
+    <div class="col-md-4 col-lg-3">
+        @if (Model.FotografYolu is not null)
+        {
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="img-fluid rounded border" />
+        }
+        else
+        {
+            <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted" style="aspect-ratio:1">
+                Fotoğraf yok
+            </div>
+        }
+    </div>
 
-<dl class="row">
-    <dt class="col-sm-3">Tür</dt>
-    <dd class="col-sm-9">@Model.Tur.GorunenAd()</dd>
+    <div class="col-md-8 col-lg-9">
+        <h1 class="h3 mb-3">@Model.Ad</h1>
 
-    <dt class="col-sm-3">Irk</dt>
-    <dd class="col-sm-9">@Model.Irk</dd>
+        <dl class="row">
+            <dt class="col-sm-3">Tür</dt>
+            <dd class="col-sm-9">@Model.Tur.GorunenAd()</dd>
 
-    <dt class="col-sm-3">Doğum Tarihi</dt>
-    <dd class="col-sm-9">@Model.DogumTarihi.ToString("d MMMM yyyy") <span class="text-muted">(@Model.YasMetni)</span></dd>
+            <dt class="col-sm-3">Irk</dt>
+            <dd class="col-sm-9">@Model.Irk</dd>
 
-    <dt class="col-sm-3">Kilo</dt>
-    <dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.DogumTarihi.ToString("d MMMM yyyy") <span class="text-muted">(@Model.YasMetni)</span></dd>
 
-    @if (User.IsInRole(Roller.Admin))
-    {
-        <dt class="col-sm-3">Sahibi</dt>
-        <dd class="col-sm-9">@Model.Sahip?.AdSoyad <span class="text-muted">(@Model.Sahip?.Email)</span></dd>
-    }
-</dl>
+            <dt class="col-sm-3">Kilo</dt>
+            <dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
 
-<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-<a asp-action="Index" class="btn btn-link">Listeye dön</a>
+            <dt class="col-sm-3">Aşılar</dt>
+            <dd class="col-sm-9">@Model.AsiKayitlari.Count kayıt, @yaklasan yaklaşan doz</dd>
+
+            @if (User.IsInRole(Roller.Admin))
+            {
+                <dt class="col-sm-3">Sahibi</dt>
+                <dd class="col-sm-9">@Model.Sahip?.AdSoyad <span class="text-muted">(@Model.Sahip?.Email)</span></dd>
+            }
+        </dl>
+
+        <a asp-controller="AsiKaydi" asp-action="Hayvan" asp-route-id="@Model.Id" class="btn btn-success">Aşı Kartı</a>
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+    </div>
+</div>

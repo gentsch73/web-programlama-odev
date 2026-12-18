@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Servisler;
 using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
@@ -14,24 +15,19 @@ public class EvcilHayvanController : Controller
 {
     private readonly VetKlinikContext _db;
     private readonly UserManager<Kullanici> _kullanicilar;
+    private readonly FotografServisi _fotograflar;
 
-    public EvcilHayvanController(VetKlinikContext db, UserManager<Kullanici> kullanicilar)
+    public EvcilHayvanController(VetKlinikContext db, UserManager<Kullanici> kullanicilar, FotografServisi fotograflar)
     {
         _db = db;
         _kullanicilar = kullanicilar;
+        _fotograflar = fotograflar;
     }
 
-    // Yetki kontrolünün tek yeri: admin hepsini, üye sadece kendi hayvanlarını görür.
+    // Yetki filtresi Servisler/Erisim.cs'te: admin hepsini, üye sadece kendi hayvanlarını görür.
     // Başkasının hayvanının id'si yazılırsa sorgu boş döner → 404.
     // (403 yerine 404: o id'de bir hayvan olduğu bile belli olmasın.)
-    private IQueryable<EvcilHayvan> ErisilebilirHayvanlar()
-    {
-        if (User.IsInRole(Roller.Admin))
-            return _db.EvcilHayvanlar;
-
-        var benimId = _kullanicilar.GetUserId(User);
-        return _db.EvcilHayvanlar.Where(h => h.SahipId == benimId);
-    }
+    private IQueryable<EvcilHayvan> ErisilebilirHayvanlar() => _db.KullanicininHayvanlari(User);
 
     // GET /EvcilHayvan
     public async Task<IActionResult> Index()
@@ -49,6 +45,7 @@ public class EvcilHayvanController : Controller
     {
         var hayvan = await ErisilebilirHayvanlar()
             .Include(h => h.Sahip)
+            .Include(h => h.AsiKayitlari)
             .FirstOrDefaultAsync(h => h.Id == id);
 
         if (hayvan is null)
@@ -73,6 +70,7 @@ public class EvcilHayvanController : Controller
     {
         ViewData["Title"] = "Hayvan Ekle";
         TarihKontrolu(vm);
+        FotografKontrolu(vm);
 
         if (!ModelState.IsValid)
             return View(vm);
@@ -82,6 +80,8 @@ public class EvcilHayvanController : Controller
             SahipId = _kullanicilar.GetUserId(User)!   // sahip = giriş yapan kişi
         };
         FormdanAktar(vm, hayvan);
+        if (vm.Fotograf is not null)
+            hayvan.FotografYolu = await _fotograflar.KaydetAsync(vm.Fotograf);
 
         _db.EvcilHayvanlar.Add(hayvan);
         await _db.SaveChangesAsync();
@@ -105,7 +105,8 @@ public class EvcilHayvanController : Controller
             Tur = hayvan.Tur,
             Irk = hayvan.Irk,
             DogumTarihi = hayvan.DogumTarihi,
-            Kilo = hayvan.Kilo
+            Kilo = hayvan.Kilo,
+            MevcutFotograf = hayvan.FotografYolu
         });
     }
 
@@ -117,17 +118,29 @@ public class EvcilHayvanController : Controller
             return NotFound();
 
         ViewData["Title"] = "Hayvan Düzenle";
-        TarihKontrolu(vm);
-
-        if (!ModelState.IsValid)
-            return View(vm);
 
         // POST'ta da yetki kontrolü şart: form elle gönderilebilir.
         var hayvan = await ErisilebilirHayvanlar().FirstOrDefaultAsync(h => h.Id == id);
         if (hayvan is null)
             return NotFound();
 
+        TarihKontrolu(vm);
+        FotografKontrolu(vm);
+
+        if (!ModelState.IsValid)
+        {
+            vm.MevcutFotograf = hayvan.FotografYolu;
+            return View(vm);
+        }
+
         FormdanAktar(vm, hayvan);   // SahipId değişmez
+
+        // Yeni fotoğraf geldiyse ya da "kaldır" işaretliyse eskisi diskten silinir.
+        if (vm.Fotograf is not null || vm.FotografiKaldir)
+        {
+            _fotograflar.Sil(hayvan.FotografYolu);
+            hayvan.FotografYolu = vm.Fotograf is null ? null : await _fotograflar.KaydetAsync(vm.Fotograf);
+        }
         await _db.SaveChangesAsync();
 
         TempData["Mesaj"] = $"{hayvan.Ad} güncellendi.";
@@ -163,6 +176,7 @@ public class EvcilHayvanController : Controller
         // Aşı kayıtları da silinir (cascade).
         _db.EvcilHayvanlar.Remove(hayvan);
         await _db.SaveChangesAsync();
+        _fotograflar.Sil(hayvan.FotografYolu);
 
         TempData["Mesaj"] = $"{hayvan.Ad} silindi.";
         return RedirectToAction(nameof(Index));
@@ -179,6 +193,12 @@ public class EvcilHayvanController : Controller
             ModelState.AddModelError(nameof(vm.DogumTarihi), "Doğum tarihi gelecekte olamaz.");
         else if (tarih < bugun.AddYears(-50))
             ModelState.AddModelError(nameof(vm.DogumTarihi), "Doğum tarihi 50 yıldan eski olamaz.");
+    }
+
+    private void FotografKontrolu(EvcilHayvanFormVM vm)
+    {
+        if (vm.Fotograf is not null && _fotograflar.Kontrol(vm.Fotograf) is { } hata)
+            ModelState.AddModelError(nameof(vm.Fotograf), hata);
     }
 
     // Form alanlarını entity'ye kopyalar. Doğrulamadan geçtiği için ! güvenli.

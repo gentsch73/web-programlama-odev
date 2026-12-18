@@ -1,0 +1,37 @@
+@model VetKlinik.ViewModels.AsiKaydiFormVM
+@{
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="EvcilHayvanId" />
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    @* datalist: sık kullanılan aşılar öneri olarak çıkar, istenirse başka ad yazılır. *@
+    <input asp-for="AsiAdi" class="form-control" list="asiOnerileri" />
+    <datalist id="asiOnerileri">
+        <option value="Karma (DHPPi)"></option>
+        <option value="Kuduz"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Bronşin"></option>
+        <option value="Leptospiroz"></option>
+        <option value="İç Parazit"></option>
+        <option value="Dış Parazit"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="YapilmaTarihi" class="form-label"></label>
+        <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" max="@bugun" />
+        <span asp-validation-for="YapilmaTarihi" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <div class="form-text">Tek dozluk aşıda boş bırakın.</div>
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+    </div>
+</div>

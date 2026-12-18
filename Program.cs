@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Servisler;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +52,10 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.AccessDeniedPath = "/Hesap/YetkisizErisim";
 });
 
+// Servis katmanı: iş kuralları burada; MVC, API ve MCP aynı sınıfları kullanır.
+builder.Services.AddScoped<AsiServisi>();
+builder.Services.AddScoped<FotografServisi>();
+
 var app = builder.Build();
 
 // Veritabanını kur, rolleri ve admini ekle.
@@ -74,6 +79,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// MapStaticAssets sadece derlemede var olan dosyaları sunar.
+// Kullanıcının sonradan yüklediği fotoğraflar (wwwroot/uploads) için bu da gerekli.
+app.UseStaticFiles();
 
 // Önce route bulunur, sonra kim olduğu (Authentication), sonra yetkisi (Authorization).
 app.UseRouting();

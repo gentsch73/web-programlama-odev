@@ -4,7 +4,7 @@
     <div class="col-md-8 col-lg-6">
         <h1 class="h3 mb-3">Hayvan Ekle</h1>
 
-        <form asp-action="Ekle" method="post">
+        <form asp-action="Ekle" method="post" enctype="multipart/form-data">
             <partial name="_EvcilHayvanForm" model="Model" />
 
             <button type="submit" class="btn btn-success">Kaydet</button>

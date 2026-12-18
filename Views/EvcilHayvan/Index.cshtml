@@ -29,13 +29,20 @@ else
             @foreach (var h in Model)
             {
                 <tr>
-                    <td class="fw-semibold">@h.Ad</td>
+                    <td class="fw-semibold">
+                        @if (h.FotografYolu is not null)
+                        {
+                            <img src="@h.FotografYolu" alt="" class="rounded me-2" style="width:36px;height:36px;object-fit:cover" />
+                        }
+                        @h.Ad
+                    </td>
                     <td>@h.Tur.GorunenAd() <span class="text-muted">· @h.Irk</span></td>
                     <td>@h.YasMetni</td>
                     <td class="text-end">@h.Kilo.ToString("0.##") kg</td>
                     @if (admin) { <td class="small">@h.Sahip?.AdSoyad</td> }
                     <td class="text-end text-nowrap">
                         <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <a asp-controller="AsiKaydi" asp-action="Hayvan" asp-route-id="@h.Id" class="btn btn-sm btn-outline-success">Aşılar</a>
                         <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                         <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                     </td>

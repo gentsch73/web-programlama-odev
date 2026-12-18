@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Kullanıcıların yüklediği fotoğraflar
 wwwroot/uploads/
+
+# Kullanıcıların yüklediği fotoğraflar depoya girmez
+wwwroot/uploads/

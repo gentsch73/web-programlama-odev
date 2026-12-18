@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using VetKlinik.Models;
 
 namespace VetKlinik.ViewModels;
@@ -32,4 +33,15 @@ public class EvcilHayvanFormVM
     [Range(0.01, 500, ErrorMessage = "{0} {1} ile {2} kg arasında olmalı.")]
     [Display(Name = "Kilo (kg)")]
     public decimal? Kilo { get; set; }
+
+    // İsteğe bağlı fotoğraf. Kontrolü FotografServisi yapar.
+    [Display(Name = "Fotoğraf")]
+    public IFormFile? Fotograf { get; set; }
+
+    [Display(Name = "Mevcut fotoğrafı kaldır")]
+    public bool FotografiKaldir { get; set; }
+
+    // Düzenlemede eski fotoğrafı göstermek için; formdan alınmaz.
+    [BindNever]
+    public string? MevcutFotograf { get; set; }
 }

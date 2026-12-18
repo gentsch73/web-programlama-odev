@@ -1,0 +1,73 @@
+@model VetKlinik.Servisler.AsiTakvimi
+@{
+    var hayvan = Model.Hayvan;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@hayvan.Ad · Aşı Kartı</h1>
+    <a asp-action="Ekle" asp-route-hayvanId="@hayvan.Id" class="btn btn-success">+ Aşı Ekle</a>
+</div>
+
+<p class="text-muted">@hayvan.Tur.GorunenAd() · @hayvan.Irk · @hayvan.YasMetni</p>
+
+<h2 class="h5">Yaklaşan Dozlar</h2>
+@if (Model.Yaklasanlar.Count == 0)
+{
+    <p class="text-muted">Planlanmış doz yok.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var y in Model.Yaklasanlar)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><strong>@y.AsiAdi</strong> · @y.Tarih.ToString("d MMMM yyyy")</span>
+                @if (y.Gecikmis)
+                {
+                    <span class="badge text-bg-danger">@(-y.KalanGun) gün gecikti</span>
+                }
+                else if (y.KalanGun == 0)
+                {
+                    <span class="badge text-bg-warning">Bugün</span>
+                }
+                else
+                {
+                    <span class="badge @(y.KalanGun <= 30 ? "text-bg-warning" : "text-bg-secondary")">@y.KalanGun gün kaldı</span>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<h2 class="h5">Aşı Geçmişi</h2>
+@if (Model.Gecmis.Count == 0)
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Gecmis)
+            {
+                <tr>
+                    <td class="fw-semibold">@a.AsiAdi</td>
+                    <td>@a.YapilmaTarihi.ToString("d MMMM yyyy")</td>
+                    <td>@(a.SonrakiDozTarihi?.ToString("d MMMM yyyy") ?? "-")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (!User.IsInRole(Roller.Veteriner))
+{
+    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@hayvan.Id" class="btn btn-link px-0">← @hayvan.Ad sayfasına dön</a>
+}

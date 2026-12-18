@@ -1,0 +1,19 @@
+@model VetKlinik.ViewModels.AsiKaydiFormVM
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-1">Aşı Ekle</h1>
+        <p class="text-muted mb-3">@Model.HayvanAdi</p>
+
+        <form asp-action="Ekle" method="post">
+            <partial name="_AsiForm" model="Model" />
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Hayvan" asp-route-id="@Model.EvcilHayvanId" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

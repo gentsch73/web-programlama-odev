@@ -4,7 +4,7 @@
     <div class="col-md-8 col-lg-6">
         <h1 class="h3 mb-3">Hayvan Düzenle</h1>
 
-        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="Id" />
             <partial name="_EvcilHayvanForm" model="Model" />
 
