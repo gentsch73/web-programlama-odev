@@ -1,0 +1,13 @@
+@model RandevuDurumu
+@{
+    // Her durumun rengi.
+    var renk = Model switch
+    {
+        RandevuDurumu.Bekliyor => "text-bg-warning",
+        RandevuDurumu.Onaylandi => "text-bg-primary",
+        RandevuDurumu.Tamamlandi => "text-bg-success",
+        RandevuDurumu.Reddedildi => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+<span class="badge @renk">@Model.GorunenAd()</span>

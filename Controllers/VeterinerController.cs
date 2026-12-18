@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
@@ -12,10 +13,12 @@ namespace VetKlinik.Controllers;
 public class VeterinerController : Controller
 {
     private readonly VetKlinikContext _db;
+    private readonly UserManager<Kullanici> _kullanicilar;
 
-    public VeterinerController(VetKlinikContext db)
+    public VeterinerController(VetKlinikContext db, UserManager<Kullanici> kullanicilar)
     {
         _db = db;
+        _kullanicilar = kullanicilar;
     }
 
     // GET /Veteriner
@@ -37,6 +40,7 @@ public class VeterinerController : Controller
             .Include(v => v.Hizmetler)
             .Include(v => v.UzmanlikAlanlari)
             .Include(v => v.Musaitlikler)
+            .Include(v => v.Kullanici)
             .FirstOrDefaultAsync(v => v.Id == id);
 
         if (hekim is null)
@@ -185,6 +189,10 @@ public class VeterinerController : Controller
         _db.Veterinerler.Remove(hekim);
         await _db.SaveChangesAsync();
 
+        // Hekimin giriş hesabı varsa o da kapanır; yoksa kimseye bağlı olmayan bir hekim hesabı kalırdı.
+        if (hekim.KullaniciId is not null && await _kullanicilar.FindByIdAsync(hekim.KullaniciId) is { } hesap)
+            await _kullanicilar.DeleteAsync(hesap);
+
         TempData["Mesaj"] = $"Vet. Hek. {hekim.AdSoyad} silindi.";
         return RedirectToAction(nameof(Index));
     }
@@ -201,5 +209,77 @@ public class VeterinerController : Controller
     {
         vm.TumHizmetler = await _db.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
         vm.TumUzmanliklar = await _db.UzmanlikAlanlari.OrderBy(u => u.Ad).ToListAsync();
+    }
+
+    // ---------- Hekimin giriş hesabı ----------
+
+    // GET /Veteriner/Hesap/5
+    public async Task<IActionResult> Hesap(int id)
+    {
+        var hekim = await _db.Veterinerler.Include(v => v.Kullanici).FirstOrDefaultAsync(v => v.Id == id);
+        if (hekim is null)
+            return NotFound();
+
+        ViewData["Title"] = "Hekim Hesabı";
+        return View(new HekimHesabiVM { HekimAdi = hekim.AdSoyad, MevcutEposta = hekim.Kullanici?.Email });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Hesap(int id, HekimHesabiVM vm)
+    {
+        var hekim = await _db.Veterinerler.Include(v => v.Kullanici).FirstOrDefaultAsync(v => v.Id == id);
+        if (hekim is null)
+            return NotFound();
+
+        ViewData["Title"] = "Hekim Hesabı";
+        vm.HekimAdi = hekim.AdSoyad;
+
+        if (hekim.KullaniciId is not null)
+        {
+            TempData["Hata"] = "Bu hekimin zaten bir hesabı var.";
+            return RedirectToAction(nameof(Hesap), new { id });
+        }
+        if (!ModelState.IsValid)
+            return View(vm);
+
+        var hesap = new Kullanici
+        {
+            UserName = vm.Eposta,
+            Email = vm.Eposta,
+            EmailConfirmed = true,
+            AdSoyad = hekim.AdSoyad
+        };
+        var sonuc = await _kullanicilar.CreateAsync(hesap, vm.Sifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors.Select(e => e.Description).Distinct())
+                ModelState.AddModelError("", hata);
+            return View(vm);
+        }
+
+        await _kullanicilar.AddToRoleAsync(hesap, Roller.Veteriner);
+        hekim.KullaniciId = hesap.Id;     // bire-bir bağ
+        await _db.SaveChangesAsync();
+
+        TempData["Mesaj"] = $"Vet. Hek. {hekim.AdSoyad} için {vm.Eposta} hesabı açıldı.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    // Hesap silinir; hekim kaydı ve randevuları kalır (bağ SetNull ile boşalır).
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HesapKapat(int id)
+    {
+        var hekim = await _db.Veterinerler.Include(v => v.Kullanici).FirstOrDefaultAsync(v => v.Id == id);
+        if (hekim is null)
+            return NotFound();
+
+        if (hekim.Kullanici is not null)
+        {
+            await _kullanicilar.DeleteAsync(hekim.Kullanici);
+            TempData["Mesaj"] = $"Vet. Hek. {hekim.AdSoyad} hesabı kapatıldı.";
+        }
+        return RedirectToAction(nameof(Detay), new { id });
     }
 }

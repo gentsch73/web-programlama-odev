@@ -10,6 +10,14 @@
             <strong>@Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</strong>
         </p>
     }
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-controller="Randevu" asp-action="Al" class="btn btn-success mt-3">Randevu Al</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-success mt-3">Randevu almak için kayıt olun</a>
+    }
 </div>
 
 <div class="row g-4">

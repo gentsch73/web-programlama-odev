@@ -1,0 +1,26 @@
+@model VetKlinik.ViewModels.MuayeneNotuVM
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <h1 class="h3 mb-3">Muayene Notu</h1>
+        <partial name="_RandevuOzeti" model="Model.Randevu" />
+
+        <form asp-action="MuayeneNotu" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Not" class="form-label"></label>
+                <textarea asp-for="Not" class="form-control" rows="8"
+                          placeholder="Bulgular, tanı, uygulanan tedavi, öneriler..."></textarea>
+                <div class="form-text">Kaydedince randevu "Tamamlandı" olur. Not sonradan düzeltilebilir.</div>
+                <span asp-validation-for="Not" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-controller="AsiKaydi" asp-action="Hayvan" asp-route-id="@Model.Randevu?.EvcilHayvanId" class="btn btn-outline-success">Aşı Kartı</a>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

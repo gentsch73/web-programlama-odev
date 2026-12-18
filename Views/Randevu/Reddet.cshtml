@@ -1,0 +1,24 @@
+@model VetKlinik.ViewModels.RedVM
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Randevuyu Reddet</h1>
+        <partial name="_RandevuOzeti" model="Model.Randevu" />
+
+        <form asp-action="Reddet" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Neden" class="form-label"></label>
+                <textarea asp-for="Neden" class="form-control" rows="3" placeholder="Örn. Hekim o gün izinli, lütfen başka bir gün seçin."></textarea>
+                <div class="form-text">Neden, hayvan sahibine gösterilir.</div>
+                <span asp-validation-for="Neden" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-danger">Reddet</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

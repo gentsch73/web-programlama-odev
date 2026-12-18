@@ -6,6 +6,12 @@
     <dt class="col-sm-3">Telefon</dt>
     <dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
 
+    <dt class="col-sm-3">Giriş Hesabı</dt>
+    <dd class="col-sm-9">
+        @if (Model.Kullanici is not null) { @Model.Kullanici.Email }
+        else { <span class="text-muted">Yok</span> }
+    </dd>
+
     <dt class="col-sm-3">Uzmanlık Alanları</dt>
     <dd class="col-sm-9">
         @if (Model.UzmanlikAlanlari.Count == 0) { <span class="text-muted">-</span> }
@@ -44,4 +50,5 @@
 
 <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
 <a asp-controller="Musaitlik" asp-action="Hekim" asp-route-id="@Model.Id" class="btn btn-outline-primary">Çalışma Saatleri</a>
+<a asp-action="Hesap" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Giriş Hesabı</a>
 <a asp-action="Index" class="btn btn-link">Listeye dön</a>

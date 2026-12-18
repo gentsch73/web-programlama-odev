@@ -1,0 +1,53 @@
+@model VetKlinik.ViewModels.HekimHesabiVM
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-1">Hekim Hesabı</h1>
+        <p class="text-muted mb-3">Vet. Hek. @Model.HekimAdi</p>
+
+        @if (Model.MevcutEposta is not null)
+        {
+            <div class="alert alert-info">
+                Bu hekim <strong>@Model.MevcutEposta</strong> hesabıyla giriş yapıyor.
+            </div>
+            <form asp-action="HesapKapat" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+                <button type="submit" class="btn btn-outline-danger">Hesabı Kapat</button>
+                <a asp-action="Detay" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-link">Geri dön</a>
+            </form>
+        }
+        else
+        {
+            <p>Hekim bu hesapla giriş yapıp kendi randevularını onaylar, reddeder ve muayene notu yazar.
+               Şifreyi hekime siz iletin.</p>
+
+            <form asp-action="Hesap" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Eposta" class="form-label"></label>
+                    <input asp-for="Eposta" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Eposta" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Sifre" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="SifreTekrar" class="form-label"></label>
+                        <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">Hesap Aç</button>
+                <a asp-action="Detay" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-link">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

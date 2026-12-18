@@ -1,0 +1,18 @@
+@model Randevu
+
+@* Reddet / muayene notu / sil sayfalarının üstündeki kısa bilgi. *@
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <div class="fw-semibold">
+            @Model.BaslangicZamani.ToString("d MMMM yyyy dddd HH:mm") · @Model.Hizmet?.Ad
+            <partial name="_DurumRozeti" model="Model.Durum" />
+        </div>
+        <div class="small text-muted">
+            @Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur.GorunenAd()) · Vet. Hek. @Model.Veteriner?.AdSoyad
+        </div>
+        @if (Model.SahipNotu is not null)
+        {
+            <div class="small mt-1">Sahibin notu: @Model.SahipNotu</div>
+        }
+    </div>
+</div>

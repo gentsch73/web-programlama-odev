@@ -1,0 +1,20 @@
+@model VetKlinik.ViewModels.RandevuFormVM
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <h1 class="h3 mb-3">Randevuyu Değiştir</h1>
+
+        <form asp-action="Duzenle" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_RandevuForm" model="Model" />
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

@@ -29,3 +29,13 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Hata yokken kırmızı özet kutusu boş görünmesin. */
+.validation-summary-valid.alert {
+  display: none;
+}
+
+/* Validation summary listesindeki madde işareti alert içinde gereksiz. */
+.validation-summary-errors.alert ul {
+  margin-bottom: 0;
+  padding-left: 1rem;
+}

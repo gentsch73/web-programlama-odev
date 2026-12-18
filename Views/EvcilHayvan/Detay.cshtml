@@ -46,6 +46,10 @@
         </dl>
 
         <a asp-controller="AsiKaydi" asp-action="Hayvan" asp-route-id="@Model.Id" class="btn btn-success">Aşı Kartı</a>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@Model.Id" class="btn btn-outline-success">Randevu Al</a>
+        }
         <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         <a asp-action="Index" class="btn btn-link">Listeye dön</a>
     </div>

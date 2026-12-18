@@ -1,0 +1,18 @@
+@model Randevu
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Randevu Sil</h1>
+        <partial name="_RandevuOzeti" model="Model" />
+
+        <div class="alert alert-warning">
+            Bu kayıt tamamen silinecek. Sahibin vazgeçtiği randevular için silmek yerine durumu "İptal edildi" olarak kalabilir.
+        </div>
+
+        <form asp-action="Sil" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model VetKlinik.ViewModels.RandevuFormVM
+@{
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+    var sonGun = DateTime.Today.AddDays(RandevuServisi.EnFazlaGunSonra).ToString("yyyy-MM-dd");
+}
+
+@* Al ve Değiştir sayfalarının ortak alanları. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label"></label>
+        <select asp-for="EvcilHayvanId" class="form-select"
+                asp-items="@(new SelectList(Model.Hayvanlar, nameof(EvcilHayvan.Id), nameof(EvcilHayvan.Ad)))">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <option value="@h.Id" selected="@(Model.HizmetId == h.Id)">@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("N0") TL)</option>
+            }
+        </select>
+        <span asp-validation-for="HizmetId" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="@bugun" max="@sonGun" />
+        <span asp-validation-for="Tarih" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3 d-flex align-items-end">
+        <div class="form-text">Hizmet ve tarih seçince boş saatler aşağıda listelenir.</div>
+    </div>
+</div>
+
+@* randevu.js doldurur: her hekim için tıklanabilir saat düğmeleri. *@
+<div id="bosSaatler" class="mb-3" data-adres="@Url.Content("~/api/veterinerler/uygun")"></div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        @* data-hizmetler: hekimin verdiği hizmet id'leri; hizmet seçilince diğer hekimler gizlenir. *@
+        <select asp-for="VeterinerId" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach (var v in Model.Hekimler)
+            {
+                <option value="@v.Id" selected="@(Model.VeterinerId == v.Id)"
+                        data-hizmetler="@string.Join(",", v.Hizmetler.Select(h => h.Id))">@v.AdSoyad</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" type="time" step="@(RandevuServisi.AdimDakika * 60)" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="SahipNotu" class="form-label"></label>
+    <textarea asp-for="SahipNotu" class="form-control" rows="3" placeholder="Örn. iki gündür iştahsız"></textarea>
+    <span asp-validation-for="SahipNotu" class="text-danger"></span>
+</div>

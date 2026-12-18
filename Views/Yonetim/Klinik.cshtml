@@ -1,0 +1,47 @@
+@model VetKlinik.ViewModels.KlinikVM
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Klinik Ayarları</h1>
+
+        <form asp-action="Klinik" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Adres" class="form-label"></label>
+                <input asp-for="Adres" class="form-control" />
+                <span asp-validation-for="Adres" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label"></label>
+                <input asp-for="Telefon" class="form-control" />
+                <span asp-validation-for="Telefon" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="AcilisSaati" class="form-label"></label>
+                    <input asp-for="AcilisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="KapanisSaati" class="form-label"></label>
+                    <input asp-for="KapanisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+                </div>
+            </div>
+            <p class="form-text">Hekim çalışma saatleri ve randevular bu aralığın içinde olmalı.</p>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
