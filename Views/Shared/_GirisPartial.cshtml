@@ -2,7 +2,7 @@
 @inject SignInManager<Kullanici> GirisYonetici
 
 @* Menünün sağ tarafı: giriş yapan kullanıcı ya da giriş/kayıt linkleri. *@
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-sm-center">
     @if (GirisYonetici.IsSignedIn(User))
     {
         <li class="nav-item">
@@ -17,6 +17,9 @@
                     <span class="badge text-bg-info">Veteriner</span>
                 }
             </span>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Hesap" asp-action="ApiAnahtari">API Anahtarı</a>
         </li>
         <li class="nav-item">
             <form asp-controller="Hesap" asp-action="Cikis" method="post">

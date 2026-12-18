@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Models;
@@ -101,6 +102,55 @@ public class HesapController : Controller
         await _girisYonetici.SignOutAsync();
         TempData["Mesaj"] = "Çıkış yapıldı.";
         return RedirectToAction("Index", "Home");
+    }
+
+    // ---------- API anahtarı (REST istemcisi ve MCP istemcisi için) ----------
+
+    // GET /Hesap/ApiAnahtari
+    [Authorize]
+    public async Task<IActionResult> ApiAnahtari()
+    {
+        ViewData["Title"] = "API Anahtarı";
+        var kullanici = await _kullanicilar.GetUserAsync(User);
+        ViewBag.AnahtarVar = kullanici?.ApiAnahtariOzeti is not null;
+        return View();
+    }
+
+    // Yeni anahtar üretir; eskisi geçersiz olur. Anahtar sadece bu cevapta bir kez gösterilir.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]   // anahtar tarayıcı önbelleğine yazılmasın
+    public async Task<IActionResult> AnahtarUret()
+    {
+        var kullanici = await _kullanicilar.GetUserAsync(User);
+        if (kullanici is null)
+            return Challenge();
+
+        var anahtar = Servisler.ApiAnahtari.Uret();
+        kullanici.ApiAnahtariOzeti = Servisler.ApiAnahtari.Ozet(anahtar);
+        await _kullanicilar.UpdateAsync(kullanici);
+
+        // Yönlendirme yapılmaz: anahtar TempData/çereze yazılmasın, sadece bu sayfada görünsün.
+        ViewData["Title"] = "API Anahtarı";
+        ViewBag.AnahtarVar = true;
+        ViewBag.YeniAnahtar = anahtar;
+        return View(nameof(ApiAnahtari));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> AnahtarSil()
+    {
+        var kullanici = await _kullanicilar.GetUserAsync(User);
+        if (kullanici is null)
+            return Challenge();
+
+        kullanici.ApiAnahtariOzeti = null;
+        await _kullanicilar.UpdateAsync(kullanici);
+        TempData["Mesaj"] = "API anahtarı silindi; onu kullanan istemciler artık giremez.";
+        return RedirectToAction(nameof(ApiAnahtari));
     }
 
     // Giriş yapmış ama rolü yetmeyen kullanıcı buraya düşer.

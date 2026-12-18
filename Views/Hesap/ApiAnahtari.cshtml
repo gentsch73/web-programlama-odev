@@ -1,0 +1,51 @@
+@{
+    var adres = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var yeni = ViewBag.YeniAnahtar as string;
+    var anahtarGoster = yeni ?? "vk_...";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">API Anahtarı</h1>
+
+        <p>
+            REST API'yi bir programdan ya da MCP sunucusunu bir yapay zekâ istemcisinden (Claude Code, MCP Inspector...)
+            kullanmak için anahtar gerekir. İstemci her isteğe <code>Authorization: Bearer &lt;anahtar&gt;</code> ekler
+            ve sadece <strong>sizin</strong> verilerinizi görür.
+        </p>
+
+        @if (yeni is not null)
+        {
+            <div class="alert alert-success">
+                <div class="fw-semibold mb-1">Yeni anahtarınız (bir daha gösterilmeyecek, şimdi kopyalayın):</div>
+                <code class="user-select-all fs-6">@yeni</code>
+            </div>
+        }
+        else if (ViewBag.AnahtarVar == true)
+        {
+            <p class="text-success">Hesabınızda bir anahtar tanımlı. Kaybettiyseniz yenisini üretin; eskisi geçersiz olur.</p>
+        }
+        else
+        {
+            <p class="text-muted">Henüz anahtarınız yok.</p>
+        }
+
+        <div class="d-flex gap-2 mb-4">
+            <form asp-action="AnahtarUret" method="post">
+                <button type="submit" class="btn btn-success">@(ViewBag.AnahtarVar == true ? "Yeni Anahtar Üret" : "Anahtar Üret")</button>
+            </form>
+            @if (ViewBag.AnahtarVar == true)
+            {
+                <form asp-action="AnahtarSil" method="post">
+                    <button type="submit" class="btn btn-outline-danger">Anahtarı Sil</button>
+                </form>
+            }
+        </div>
+
+        <h2 class="h5">Claude Code'a MCP sunucusu olarak ekleme</h2>
+        <pre class="bg-light border rounded p-2 small text-wrap text-break"><code>claude mcp add --transport http vetklinik @adres/mcp --header "Authorization: Bearer @anahtarGoster"</code></pre>
+
+        <h2 class="h5">REST API örneği</h2>
+        <pre class="bg-light border rounded p-2 small"><code>curl -H "Authorization: Bearer @anahtarGoster" @adres/api/randevular</code></pre>
+    </div>
+</div>

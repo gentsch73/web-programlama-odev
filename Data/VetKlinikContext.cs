@@ -42,6 +42,10 @@ public class VetKlinikContext : IdentityDbContext<Kullanici>
             .HasForeignKey<Veteriner>(v => v.KullaniciId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        // Anahtar özetiyle kullanıcı aranır; aynı özet iki kişide olamaz.
+        modelBuilder.Entity<Kullanici>()
+            .HasIndex(k => k.ApiAnahtariOzeti).IsUnique();
+
         BaslangicVerisiEkle(modelBuilder);
     }
 

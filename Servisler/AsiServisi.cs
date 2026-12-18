@@ -37,18 +37,15 @@ public class AsiServisi
     // MCP için: yapay zekâ id değil "Pamuk" gibi bir ad gönderir.
     public async Task<Sonuc<AsiTakvimi>> TakvimAsync(ClaimsPrincipal kullanici, string hayvanAdi)
     {
-        // Kullanıcının hayvanları az; hepsini alıp adı bellekte karşılaştırıyoruz (Türkçe harfler için).
-        var hayvanlar = (await _db.KullanicininHayvanlari(kullanici)
-                .Include(h => h.AsiKayitlari)
-                .ToListAsync())
-            .Where(h => Turkce.HarfDuyarsiz.Equals(h.Ad, hayvanAdi.Trim()))
-            .ToList();
+        var hayvanlar = await _db.KullanicininHayvanlari(kullanici)
+            .Include(h => h.AsiKayitlari)
+            .AdaGoreAsync(hayvanAdi);
 
         if (hayvanlar.Count == 0)
             return Sonuc<AsiTakvimi>.Yok($"'{hayvanAdi}' adında bir hayvanınız bulunamadı.");
         if (hayvanlar.Count > 1)
             return Sonuc<AsiTakvimi>.Gecersiz(
-                $"'{hayvanAdi}' adında {hayvanlar.Count} hayvan var (id: {string.Join(", ", hayvanlar.Select(h => h.Id))}).");
+                $"'{hayvanAdi}' adında {hayvanlar.Count} hayvan var (id: {string.Join(", ", hayvanlar.Select(h => h.Id))}). Ad yerine id gönderin.");
 
         return Sonuc<AsiTakvimi>.Tamam(TakvimOlustur(hayvanlar[0]));
     }

@@ -1,10 +1,14 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Servisler;
 
@@ -50,11 +54,33 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LoginPath = "/Hesap/Giris";
     o.LogoutPath = "/Hesap/Cikis";
     o.AccessDeniedPath = "/Hesap/YetkisizErisim";
+
+    // API istemcisi bir program: giriş sayfasına yönlendirmek yerine 401/403 kodu dönülür.
+    o.Events.OnRedirectToLogin = c => SayfayaYaDaKoda(c, StatusCodes.Status401Unauthorized);
+    o.Events.OnRedirectToAccessDenied = c => SayfayaYaDaKoda(c, StatusCodes.Status403Forbidden);
 });
+
+// İkinci giriş yolu: "Authorization: Bearer vk_..." (REST istemcisi ve MCP istemcisi için).
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, AnahtarDogrulayici>(ApiAnahtari.Sema, null)
+    // REST API ikisini de kabul eder: başlıkta Bearer varsa anahtara, yoksa tarayıcı çerezine bakılır.
+    .AddPolicyScheme(ApiAnahtari.CerezYaDaAnahtar, "Çerez ya da API anahtarı", o =>
+        o.ForwardDefaultSelector = c =>
+            c.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? ApiAnahtari.Sema
+                : IdentityConstants.ApplicationScheme);
 
 // Servis katmanı: iş kuralları burada; MVC, API ve MCP aynı sınıfları kullanır.
 builder.Services.AddScoped<AsiServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<FotografServisi>();
+
+// MCP sunucusu: araçlar Mcp/VetKlinikAraclari.cs'te ve yukarıdaki servisleri kullanır.
+// Araç, isteği yapan kullanıcıyı HttpContext'ten okur.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()   // varsayılan: durumsuz (stateless), her istek kendi başına
+    .WithTools<VetKlinikAraclari>();
 
 var app = builder.Build();
 
@@ -91,6 +117,10 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// /mcp ucu sadece geçerli API anahtarıyla açılır; anahtarsız istek 401 alır.
+app.MapMcp("/mcp")
+    .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = ApiAnahtari.Sema });
+
 // {id:int?} sayesinde /Hizmet/Detay/abc eşleşmez, temiz bir 404 döner.
 app.MapControllerRoute(
     name: "default",
@@ -98,3 +128,13 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+// /api ile başlayan isteklere HTTP kodu, diğerlerine sayfa yönlendirmesi.
+static Task SayfayaYaDaKoda(RedirectContext<CookieAuthenticationOptions> c, int kod)
+{
+    if (c.Request.Path.StartsWithSegments("/api"))
+        c.Response.StatusCode = kod;
+    else
+        c.Response.Redirect(c.RedirectUri);
+    return Task.CompletedTask;
+}

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
 
@@ -36,5 +37,17 @@ public static class Erisim
             return db.Randevular.Where(r => r.Veteriner!.KullaniciId == id);
 
         return db.Randevular.Where(r => r.EvcilHayvan!.SahipId == id);
+    }
+
+    // MCP'de yapay zekâ "Pamuk" gibi bir ad gönderir; aynı adlı iki hayvan varsa id de gönderebilir.
+    // Kullanıcının hayvanı az olduğu için hepsi alınır, ad bellekte karşılaştırılır (SQLite Türkçe İ/ı bilmez).
+    public static async Task<List<EvcilHayvan>> AdaGoreAsync(this IQueryable<EvcilHayvan> hayvanlar, string ad)
+    {
+        ad = ad.Trim();
+        if (int.TryParse(ad, out var id))
+            return await hayvanlar.Where(h => h.Id == id).ToListAsync();
+
+        var liste = await hayvanlar.ToListAsync();
+        return liste.Where(h => Turkce.HarfDuyarsiz.Equals(h.Ad, ad)).ToList();
     }
 }
